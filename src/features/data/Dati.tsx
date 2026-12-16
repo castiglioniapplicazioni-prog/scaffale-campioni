@@ -1,11 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../components/Button';
 import { useToast } from '../../components/Toast';
 import { campioniTesto, cm, csv, data, dataOra } from '../../lib/format';
-import { supabase } from '../../lib/supabase';
-import type { Elemento, Modifica, Profilo, Ruolo } from '../../lib/types';
-import { NOMI_RUOLO } from '../auth/permessi';
-import { chiavi, useProfili, useStorico } from './api';
+import type { Elemento, Modifica } from '../../lib/types';
+import { useProfili, useStorico } from './api';
 import { useApp } from './contesto';
 
 /** Righe del CSV della sezione aperta (una riga per elemento). */
@@ -136,7 +133,6 @@ export function Dati() {
         </p>
       </section>
       {permessi.storico && <Storico />}
-      {permessi.utenti && <Utenti />}
     </div>
   );
 }
@@ -254,50 +250,6 @@ function Storico() {
           </table>
         </div>
       )}
-    </section>
-  );
-}
-
-function Utenti() {
-  const profili = useProfili(true);
-  const { profilo } = useApp();
-  const qc = useQueryClient();
-  const toast = useToast();
-
-  async function cambia(p: Profilo, ruolo: Ruolo) {
-    const { error } = await supabase.from('profili').update({ ruolo }).eq('id', p.id);
-    if (error) return toast.errore(error);
-    toast.mostra(`${p.nome}: ${NOMI_RUOLO[ruolo]}`);
-    qc.invalidateQueries({ queryKey: chiavi.profili });
-  }
-
-  return (
-    <section className="stack" style={{ gap: 8 }}>
-      <h3>Utenti</h3>
-      <p className="muted small" style={{ margin: 0 }}>
-        I nuovi utenti si creano dal pannello di Supabase (Authentication → Users); qui si assegna il ruolo.
-      </p>
-      <ul className="results">
-        {(profili.data ?? []).map((p) => (
-          <li key={p.id} className="row" style={{ justifyContent: 'space-between' }}>
-            <span>{p.nome}</span>
-            <select
-              className="select"
-              style={{ width: 'auto' }}
-              aria-label={`Ruolo di ${p.nome}`}
-              value={p.ruolo}
-              disabled={p.id === profilo.id}
-              onChange={(e) => void cambia(p, e.target.value as Ruolo)}
-            >
-              {(Object.keys(NOMI_RUOLO) as Ruolo[]).map((r) => (
-                <option key={r} value={r}>
-                  {NOMI_RUOLO[r]}
-                </option>
-              ))}
-            </select>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

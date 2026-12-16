@@ -65,7 +65,7 @@ Per ognuno: la scelta fatta e il motivo.
 
 ## Verifica sul progetto cloud (16/12/2026)
 
-22. **Progetto creato con la CLI** (`scaffale-campioni`, eu-central-1, organizzazione Castiglioni spa) su richiesta
+22. **Progetto creato con la CLI** (`scaffale-campioni`, eu-central-1) su richiesta
     dell'utente. La password del database è stata generata a caso e non è scritta da nessuna parte:
     si reimposta dal pannello Supabase (Database → Settings) se serve.
 23. **Configurazione Auth**: `supabase/config.jsonc` è stato allineato al progetto (`supabase config pull`) e poi
@@ -84,3 +84,20 @@ Per ognuno: la scelta fatta e il motivo.
 29. **Avvisi di sicurezza di Supabase** (`supabase db advisors`): restano solo due avvisi, voluti dalle specifiche.
     `sposta_elemento` è `security definer` per permettere al magazzino di cambiare solo la posizione, e controlla
     da sé il ruolo; `mio_ruolo` restituisce solo il ruolo dell'utente collegato e serve alle policy RLS.
+
+## Utenti e pubblicazione (16/12/2026)
+
+30. **Utenti identificati dal cellulare.** Su richiesta dell'utente il nome utente univoco è il numero di
+    cellulare (solo cifre, senza +39), più il nome. Supabase Auth richiede un'email o un telefono verificato
+    via SMS: per non dipendere da un servizio SMS ogni utente ha un'email tecnica `<cellulare>@utenti.invalid`
+    (dominio riservato, nessuna email viene mai inviata). Nel login si scrive solo il cellulare.
+    `profili.telefono` è univoco.
+31. **Ruoli**: restano i quattro delle specifiche (admin, ufficio, magazzino, lettura); solo l'admin vede il menu
+    **Utenti**, crea utenti, cambia ruoli e reimposta password.
+32. **Creazione utenti con la Edge Function `gestione-utenti`**: serve la chiave service_role, che non può stare
+    nel browser. La funzione controlla che chi chiama sia admin (`mio_ruolo()`), altrimenti risponde 403.
+33. **Pubblicazione**: repository GitHub pubblico e app su GitHub Pages (scelta dell'utente), con il workflow
+    `.github/workflows/pubblica.yml` a ogni push su `sviluppo` o `main`. URL e chiave anon di Supabase sono
+    variabili del repository: sono pubbliche per natura (finiscono comunque nel JavaScript dell'app),
+    la protezione dei dati è data dal login e dalle regole RLS. L'app è installabile sul telefono
+    ("Aggiungi a schermata Home") grazie al manifest.

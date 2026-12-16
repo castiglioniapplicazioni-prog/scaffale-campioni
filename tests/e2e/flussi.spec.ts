@@ -21,10 +21,10 @@ test('login, nome e ruolo nell’intestazione, uscita', async ({ page }) => {
 
 test('password errata: messaggio in italiano', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Email').fill('admin@prova.test');
+  await page.getByLabel('Cellulare').fill('admin@prova.test');
   await page.getByLabel('Password').fill('sbagliata-di-sicuro');
   await page.getByRole('button', { name: 'Accedi' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Email o password errate');
+  await expect(page.getByRole('alert')).toHaveText('Cellulare o password errati');
 });
 
 test('nuovo ripiano e nuovo pacchetto con suggerimento', async ({ page }) => {

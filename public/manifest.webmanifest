@@ -1,0 +1,11 @@
+{
+  "name": "Scaffale campioni",
+  "short_name": "Scaffale",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f4f2ee",
+  "theme_color": "#7a4f31",
+  "lang": "it",
+  "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

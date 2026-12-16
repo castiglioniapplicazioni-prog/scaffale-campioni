@@ -34,5 +34,13 @@ I test sul database ripuliscono ciò che creano: confrontano gli id presenti pri
 
 ## Utenti
 
-Gli utenti li crea l'amministratore dal pannello Supabase (Authentication → Users); il ruolo si assegna
-dall'app, in Dati → Utenti. Le iscrizioni pubbliche sono disattivate.
+Si entra con **numero di cellulare** e password. L'amministratore crea gli utenti dal menu **Utenti** dell'app
+(cellulare, nome, ruolo, password iniziale) e da lì cambia ruoli e password. Le iscrizioni pubbliche sono disattivate.
+La creazione passa dalla Edge Function `supabase/functions/gestione-utenti`
+(`supabase functions deploy gestione-utenti --use-api` per aggiornarla).
+
+## Pubblicazione
+
+A ogni push su `sviluppo` o `main` GitHub Actions esegue i controlli e pubblica l'app su GitHub Pages.
+Servono due variabili del repository (Settings → Secrets and variables → Actions → Variables):
+`VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.

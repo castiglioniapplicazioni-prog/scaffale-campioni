@@ -23,6 +23,7 @@ import {
   useSpecie,
 } from '../data/api';
 import { Contesto, type AppCtx } from '../data/contesto';
+import { Utenti } from '../auth/Utenti';
 import { Dati } from '../data/Dati';
 import { useTempoReale } from '../data/realtime';
 import { Elenchi } from '../lookups/Elenchi';
@@ -38,7 +39,8 @@ type Pannello =
   | { tipo: 'dettaglio'; id: string }
   | { tipo: 'ricerca' }
   | { tipo: 'elenchi' }
-  | { tipo: 'dati' };
+  | { tipo: 'dati' }
+  | { tipo: 'utenti' };
 
 const vuoto: never[] = [];
 
@@ -410,6 +412,10 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
         titolo = 'Dati';
         corpo = <Dati />;
         break;
+      case 'utenti':
+        titolo = 'Utenti';
+        corpo = <Utenti />;
+        break;
     }
   }
 
@@ -485,6 +491,7 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
             {permessi.creaRipiani && <Button onClick={() => void creaRipiano()}>+ Ripiano</Button>}
             <Button onClick={() => setPannello({ tipo: 'elenchi' })}>Elenchi</Button>
             <Button onClick={() => setPannello({ tipo: 'dati' })}>Dati</Button>
+            {permessi.utenti && <Button onClick={() => setPannello({ tipo: 'utenti' })}>Utenti</Button>}
           </div>
         </header>
 

@@ -5,6 +5,7 @@ export type Stato = 'a_scaffale' | 'ritirato';
 export interface Profilo {
   id: string;
   nome: string;
+  telefono: string | null;
   ruolo: Ruolo;
   created_at: string;
 }

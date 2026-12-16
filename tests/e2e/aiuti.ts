@@ -8,7 +8,7 @@ export const configurato = Boolean(process.env.VITE_SUPABASE_URL && process.env.
 
 export async function accedi(page: Page, ruolo: 'admin' | 'ufficio' | 'magazzino' | 'lettura' = 'admin') {
   await page.goto('/');
-  await page.getByLabel('Email').fill(`${ruolo}@prova.test`);
+  await page.getByLabel('Cellulare').fill(`${ruolo}@prova.test`);
   await page.getByLabel('Password').fill(PW);
   await page.getByRole('button', { name: 'Accedi' }).click();
   await expect(page.getByTestId('stato')).toBeVisible();

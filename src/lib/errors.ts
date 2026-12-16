@@ -34,7 +34,7 @@ export function messaggioErrore(e: unknown): string {
       return 'Sessione scaduta: accedi di nuovo';
   }
   if (/row-level security|permission denied/i.test(msg)) return 'Non hai i permessi per questa operazione';
-  if (/Invalid login credentials/i.test(msg)) return 'Email o password errate';
+  if (/Invalid login credentials/i.test(msg)) return 'Cellulare o password errati';
   if (/Email not confirmed/i.test(msg)) return 'Email non ancora confermata';
   if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Connessione assente: riprova tra poco';
   return 'Operazione non riuscita. Riprova.';

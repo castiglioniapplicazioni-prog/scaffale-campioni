@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { TextInput } from '../../components/Field';
 import { messaggioErrore } from '../../lib/errors';
+import { emailDaCellulare } from '../../lib/format';
 import { configurato, supabase } from '../../lib/supabase';
 
 export function Login() {
-  const [email, setEmail] = useState('');
+  const [utente, setUtente] = useState('');
   const [password, setPassword] = useState('');
   const [errore, setErrore] = useState('');
   const [attesa, setAttesa] = useState(false);
@@ -14,7 +15,7 @@ export function Login() {
     e.preventDefault();
     setErrore('');
     setAttesa(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error } = await supabase.auth.signInWithPassword({ email: emailDaCellulare(utente), password });
     setAttesa(false);
     if (error) setErrore(messaggioErrore(error));
   }
@@ -34,12 +35,13 @@ export function Login() {
           </div>
         )}
         <TextInput
-          label="Email"
-          type="email"
+          label="Cellulare"
+          type="text"
+          inputMode="tel"
           autoComplete="username"
           required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={utente}
+          onChange={(e) => setUtente(e.target.value)}
         />
         <TextInput
           label="Password"

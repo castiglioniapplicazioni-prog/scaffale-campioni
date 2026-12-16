@@ -29,3 +29,20 @@ describe('formattazione campioni', () => {
     expect(t).toBe('﻿A;B\r\n"x;y";"di ""lui"""\r\n');
   });
 });
+
+import { cellulare, cellulareLeggibile, emailDaCellulare } from '../../src/lib/format';
+
+describe('cellulare', () => {
+  it('normalizza il numero', () => {
+    expect(cellulare('+39 392 088 6055')).toBe('3920886055');
+    expect(cellulare('0039-392-0886055')).toBe('3920886055');
+    expect(cellulare('392 088 6055')).toBe('3920886055');
+  });
+  it('email tecnica', () => {
+    expect(emailDaCellulare('392 0886055')).toBe('3920886055@utenti.invalid');
+    expect(emailDaCellulare('admin@prova.test')).toBe('admin@prova.test');
+  });
+  it('formato leggibile', () => {
+    expect(cellulareLeggibile('3920886055')).toBe('392 088 6055');
+  });
+});

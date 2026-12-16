@@ -93,3 +93,22 @@ export function csv(intestazioni: readonly string[], righe: readonly (readonly u
 export function norm(s: string | null | undefined): string {
   return (s ?? '').trim().toLowerCase();
 }
+
+/** Numero di cellulare normalizzato: solo cifre, senza prefisso +39 / 0039. */
+export function cellulare(v: string): string {
+  let t = v.replace(/\D/g, '');
+  if (t.startsWith('0039')) t = t.slice(4);
+  else if (t.startsWith('39') && t.length === 12) t = t.slice(2);
+  return t;
+}
+
+/** Email tecnica di Supabase Auth per un utente identificato dal cellulare (nessuna email viene inviata). */
+export function emailDaCellulare(v: string): string {
+  return v.includes('@') ? v.trim() : `${cellulare(v)}@utenti.invalid`;
+}
+
+/** "392 088 6055" */
+export function cellulareLeggibile(t: string | null | undefined): string {
+  if (!t) return '';
+  return t.length === 10 ? `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}` : t;
+}
