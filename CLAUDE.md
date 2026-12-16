@@ -6,6 +6,9 @@
 - Database: progetto Supabase cloud collegato con `supabase link` (decisione del 16/12/2026, vedi docs/DECISIONI.md).
   Lo stesso progetto diventerà quello di produzione: **mai** `supabase db reset --linked`, mai svuotare tabelle.
   Si applicano solo migrazioni nuove con `supabase db push`.
+- **Dal 16/12/2026 il progetto collegato contiene i dati reali** (importati dal CSV del prototipo, utente Francesco admin).
+  Non eseguire più su di esso `npm run db:seed`, `npm run test:db`, `npm run test:e2e` né `scripts/pulisci-dati-prova.sql`:
+  servono un progetto Supabase di prova separato (da chiedere all'utente) e un .env.local che punti lì.
 - Non usare né chiedere dati reali. Per provare usa supabase/seed.sql con dati inventati
   (caricato con `npm run db:seed`, tolto con `supabase db query --remote -f scripts/pulisci-dati-prova.sql`).
 - Ogni modifica al database va in una NUOVA migrazione in supabase/migrations (mai modificare migrazioni già rilasciate).

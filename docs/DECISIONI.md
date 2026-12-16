@@ -106,3 +106,13 @@ Per ognuno: la scelta fatta e il motivo.
     testo e "anche ritirati e tolti". Il registro delle modifiche resta nel database ma non si mostra più.
     I nomi di chi ha inserito arrivano da `nomi_utenti()`, che espone solo id e nome (non cellulare né ruolo).
     Gli elementi caricati dal seed o dall'import risultano "Inserito da non registrato".
+
+## Avvio con i dati reali (16/12/2026)
+
+35. Su richiesta dell'utente: tolti dati e utenti di prova (`scripts/pulisci-dati-prova.sql`); resta solo
+    l'utente Francesco (admin). Importato il CSV dei pacchetti esportato dal prototipo (2 ripiani R01–R02 di
+    42 × 122 cm, 38 pacchetti P-0001…P-0038 con le date di inserimento originali, contenuto di P-0034 e P-0035)
+    tramite le funzioni dell'app eseguite come Francesco, così "Inserito da" è Francesco. Lo script e il CSV
+    non sono nel repository (dati reali). Confronto riga per riga con il CSV: nessuna differenza.
+36. Da qui in avanti i test che scrivono sul database e il seed non si eseguono sul progetto di produzione:
+    per riprenderli serve un secondo progetto Supabase di prova.
