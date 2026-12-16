@@ -23,7 +23,7 @@ export function useTempoReale(attivo: boolean) {
   useEffect(() => {
     if (!attivo) return;
     const canale = supabase
-      .channel('scaffale-db')
+      .channel(`scaffale-db-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
         if (inTrascinamento.current) inAttesa.current.add(payload.table);
         else applica(payload.table);

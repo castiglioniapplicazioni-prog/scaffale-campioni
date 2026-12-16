@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { accedi, configurato, dbAdmin, pulisciDopo, sezione } from './aiuti';
+import { accedi, configurato, dbAdmin, fotografa, pulisci, sezione, type Foto } from './aiuti';
 
 test.skip(!configurato, 'Manca .env.local con URL, chiave anon e password degli utenti di prova');
 
-const inizio = new Date().toISOString();
+let foto: Foto;
+test.beforeAll(async () => {
+  foto = await fotografa();
+});
 test.afterAll(async () => {
-  await pulisciDopo(inizio);
+  await pulisci(foto);
 });
 
 test('login, nome e ruolo nell’intestazione, uscita', async ({ page }) => {
@@ -28,6 +31,7 @@ test('nuovo ripiano e nuovo pacchetto con suggerimento', async ({ page }) => {
   await accedi(page, 'admin');
   await sezione(page, 'Controcampioni');
   const schede = page.getByRole('tablist', { name: 'Ripiani' }).getByRole('tab');
+  await expect(schede.first()).toBeVisible();
   const prima = await schede.count();
   await page.getByRole('button', { name: '+ Ripiano' }).click();
   await expect(schede).toHaveCount(prima + 1);
@@ -226,6 +230,8 @@ test('export CSV con BOM e punto e virgola', async ({ page }) => {
   const testo = readFileSync(path!, 'utf8');
   expect(testo.charCodeAt(0)).toBe(0xfeff);
   expect(testo).toContain('Codice;Stato;Ripiano');
-  expect(testo).toMatch(/\d+× ROVERE EUROPEO \(QUERCUS\) · Natura · Spazzolato · Olio \| 1× NOCE/);
+  expect(testo).toMatch(
+    /1× NOCE AMERICANO \(JUGLANS NIGRA\) · Natura \| 3× ROVERE EUROPEO \(QUERCUS\) · Natura · Spazzolato · Olio/,
+  );
   await expect(page.getByTestId('storico')).toBeVisible();
 });

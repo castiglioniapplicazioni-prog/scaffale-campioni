@@ -7,7 +7,7 @@ interface ErroreDb {
 
 // Messaggi scritti in italiano dalle funzioni del database: si mostrano così come sono.
 const MESSAGGI_DB =
-  /esce dal ripiano|uscirebbero|Serve almeno|pezzi deve|Specie legnosa e scelta|Solo un amministratore|Puoi solo rinominare|già stati caricati/;
+  /esce dal ripiano|uscirebbero|Serve almeno|pezzi deve|Specie legnosa e scelta|Solo un amministratore|Puoi solo rinominare|già dei dati/;
 
 export function messaggioErrore(e: unknown): string {
   const err = (e ?? {}) as ErroreDb;

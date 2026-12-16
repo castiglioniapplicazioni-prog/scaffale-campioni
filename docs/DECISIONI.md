@@ -62,3 +62,25 @@ Per ognuno: la scelta fatta e il motivo.
     (cap. 5.4); se non c'è, si usa `suggest` limitato al ripiano (cap. 6.4).
 20. **Pulsante "Elimina ripiano"** visibile solo all'admin, attivo solo se il ripiano è vuoto.
 21. **Pagina iniziale**: la sezione aperta l'ultima volta viene ricordata nel browser.
+
+## Verifica sul progetto cloud (16/12/2026)
+
+22. **Progetto creato con la CLI** (`scaffale-campioni`, eu-central-1, organizzazione Castiglioni spa) su richiesta
+    dell'utente. La password del database è stata generata a caso e non è scritta da nessuna parte:
+    si reimposta dal pannello Supabase (Database → Settings) se serve.
+23. **Configurazione Auth**: `supabase/config.jsonc` è stato allineato al progetto (`supabase config pull`) e poi
+    sono state cambiate solo tre impostazioni: iscrizioni disattivate, password di almeno 10 caratteri,
+    `site_url` = http://localhost:5173 (da aggiornare con l'indirizzo definitivo al rilascio).
+24. **Pulizia dei test per id, non per orario**: l'orologio del PC era 2,5 minuti indietro rispetto al database
+    e una pulizia "per data di creazione" aveva cancellato anche i dati di prova (solo dati inventati,
+    ricaricati subito). Ora i test fotografano gli id all'inizio e cancellano solo le righe nuove.
+25. **Seed ricaricabile**: crea gli utenti di prova solo se mancano e carica i dati solo su un database vuoto.
+26. **Canale Realtime con nome univoco**: con il doppio montaggio di React (StrictMode) un nome fisso
+    riusava un canale già chiuso e gli aggiornamenti non arrivavano.
+27. **Pulsanti e campi alti almeno 44 px** ovunque, anche i pulsanti piccoli, le schede dei ripiani e le pillole
+    degli elenchi (cap. 5.1).
+28. **GitHub Actions** (`.github/workflows/ci.yml`): lint, typecheck, Vitest e build a ogni pull request.
+    I test sul database restano locali finché non c'è un progetto Supabase dedicato alla CI.
+29. **Avvisi di sicurezza di Supabase** (`supabase db advisors`): restano solo due avvisi, voluti dalle specifiche.
+    `sposta_elemento` è `security definer` per permettere al magazzino di cambiare solo la posizione, e controlla
+    da sé il ruolo; `mio_ruolo` restituisce solo il ruolo dell'utente collegato e serve alle policy RLS.

@@ -14,8 +14,8 @@ begin
   if pw is null or length(pw) < 10 then
     raise exception 'Manca la password degli utenti di prova (seed.password, almeno 10 caratteri)';
   end if;
-  if exists (select 1 from auth.users where email like '%@prova.test') then
-    raise exception 'I dati di prova sono già stati caricati';
+  if exists (select 1 from public.ripiani) or exists (select 1 from public.specie) then
+    raise exception 'Il database contiene già dei dati: il seed si carica solo su un database vuoto';
   end if;
 
   -- ===================== Utenti di prova, uno per ruolo =====================
@@ -25,6 +25,13 @@ begin
       ('magazzino@prova.test', 'Mara Magazzino', 'magazzino'),
       ('lettura@prova.test', 'Luca Lettura', 'lettura')) as t(email, nome, ruolo)
   loop
+    select id into uid from auth.users where email = u.email;
+    if uid is not null then
+      -- utente di prova già presente: si aggiornano solo password e ruolo
+      update auth.users set encrypted_password = extensions.crypt(pw, extensions.gen_salt('bf')) where id = uid;
+      update public.profili set nome = u.nome, ruolo = u.ruolo::public.ruolo where id = uid;
+      continue;
+    end if;
     uid := gen_random_uuid();
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
                             raw_app_meta_data, raw_user_meta_data, created_at, updated_at,

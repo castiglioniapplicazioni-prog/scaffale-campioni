@@ -22,7 +22,7 @@ test.describe('telefono a 390 px', () => {
     const altezze = await page
       .locator('.btn')
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-    expect(Math.min(...altezze.filter((h) => h > 0))).toBeGreaterThanOrEqual(36);
+    expect(Math.min(...altezze.filter((h) => h > 0))).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: 'test-results/screenshot/telefono-chiaro.png', fullPage: true });
   });
 });

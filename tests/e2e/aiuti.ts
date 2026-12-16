@@ -15,7 +15,7 @@ export async function accedi(page: Page, ruolo: 'admin' | 'ufficio' | 'magazzino
 }
 
 export async function sezione(page: Page, nome: 'Controcampioni' | 'Campioni') {
-  await page.getByRole('group', { name: 'Sezione' }).getByRole('button', { name: nome }).click();
+  await page.getByRole('group', { name: 'Sezione' }).getByRole('button', { name: nome, exact: true }).click();
   await expect(page.getByTestId('stato')).toContainText(nome);
 }
 
@@ -32,16 +32,27 @@ export async function dbAdmin(): Promise<SupabaseClient> {
   return c;
 }
 
-/** Elimina gli elementi e i ripiani creati dopo un certo istante (pulizia dei test). */
-export async function pulisciDopo(istante: string) {
+const TABELLE = ['pacchetti', 'giacenze', 'ripiani', 'quotazioni', 'cantieri', 'clienti'] as const;
+export type Foto = Record<(typeof TABELLE)[number], Set<string>>;
+
+/** Fotografa gli id presenti: alla fine dei test si eliminano solo le righe nuove (mai in base all'orario). */
+export async function fotografa(): Promise<Foto> {
   const c = await dbAdmin();
-  await c.from('pacchetti').delete().gte('created_at', istante);
-  await c.from('giacenze').delete().gte('created_at', istante);
-  await c.from('ripiani').delete().gte('created_at', istante);
-  const cl = await c.from('clienti').select('id').gte('created_at', istante);
-  for (const x of cl.data ?? []) {
-    await c.from('quotazioni').delete().eq('cliente_id', x.id);
-    await c.from('cantieri').delete().eq('cliente_id', x.id);
-    await c.from('clienti').delete().eq('id', x.id);
+  const foto = {} as Foto;
+  for (const t of TABELLE) {
+    const { data, error } = await c.from(t).select('id');
+    if (error) throw error;
+    foto[t] = new Set((data ?? []).map((r) => r.id as string));
+  }
+  return foto;
+}
+
+/** Elimina le righe create dopo la fotografia, nell'ordine giusto per le chiavi esterne. */
+export async function pulisci(foto: Foto) {
+  const c = await dbAdmin();
+  for (const t of TABELLE) {
+    const { data } = await c.from(t).select('id');
+    const nuovi = (data ?? []).map((r) => r.id as string).filter((id) => !foto[t].has(id));
+    if (nuovi.length) await c.from(t).delete().in('id', nuovi);
   }
 }

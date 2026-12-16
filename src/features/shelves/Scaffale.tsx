@@ -110,6 +110,9 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
       l.push(c);
       m.set(c.pacchetto_id, l);
     }
+    // ordine stabile dei campioni: specie, scelta, finiture
+    for (const l of m.values())
+      l.sort((a, b) => etichettaCampione(a).localeCompare(etichettaCampione(b), 'it'));
     return m;
   }, [qContenuto.data]);
 
