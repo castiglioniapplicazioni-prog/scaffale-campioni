@@ -56,3 +56,9 @@ export async function pulisci(foto: Foto) {
     if (nuovi.length) await c.from(t).delete().in('id', nuovi);
   }
 }
+
+/** Apre una voce del menu di servizio (icona in alto a sinistra). */
+export async function menu(page: Page, voce: 'Elenchi' | 'Dati' | 'Utenti') {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('menuitem', { name: voce }).click();
+}

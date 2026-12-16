@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { eseguiSql } from '../../scripts/sql-remoto';
-import { accedi, configurato } from './aiuti';
+import { accedi, configurato, menu } from './aiuti';
 
 test.skip(!configurato, 'Manca .env.local con URL, chiave anon e password degli utenti di prova');
 
@@ -18,7 +18,7 @@ test('l’admin crea un utente dal menu Utenti e il nuovo utente entra con il ce
   browser,
 }) => {
   await accedi(page, 'admin');
-  await page.getByRole('button', { name: 'Utenti', exact: true }).click();
+  await menu(page, 'Utenti');
   await page.getByLabel('Cellulare*').fill(`+39 ${tel.slice(0, 3)} ${tel.slice(3)}`);
   await page.getByLabel('Nome*').fill('Utente E2E');
   await page.getByLabel('Ruolo*').selectOption('magazzino');
@@ -43,7 +43,9 @@ test('l’admin crea un utente dal menu Utenti e il nuovo utente entra con il ce
   await p2.getByRole('button', { name: 'Accedi' }).click();
   await expect(p2.getByText('Utente E2E')).toBeVisible();
   await expect(p2.locator('.user')).toContainText('Magazzino');
-  await expect(p2.getByRole('button', { name: 'Utenti', exact: true })).toHaveCount(0);
+  await p2.getByRole('button', { name: 'Menu' }).click();
+  await expect(p2.getByRole('menuitem', { name: 'Dati' })).toBeVisible();
+  await expect(p2.getByRole('menuitem', { name: 'Utenti' })).toHaveCount(0);
   await ctx.close();
 });
 

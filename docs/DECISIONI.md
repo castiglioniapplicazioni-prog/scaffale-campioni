@@ -116,3 +116,5 @@ Per ognuno: la scelta fatta e il motivo.
     non sono nel repository (dati reali). Confronto riga per riga con il CSV: nessuna differenza.
 36. Da qui in avanti i test che scrivono sul database e il seed non si eseguono sul progetto di produzione:
     per riprenderli serve un secondo progetto Supabase di prova.
+37. **Menu di servizio**: Elenchi, Dati e Utenti (solo admin) non sono più pulsanti nella barra principale ma voci
+    di un menu che si apre cliccando l'icona dell'app in alto a sinistra (si chiude con Esc o cliccando fuori).

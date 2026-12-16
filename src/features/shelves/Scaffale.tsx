@@ -24,6 +24,7 @@ import {
 } from '../data/api';
 import { Contesto, type AppCtx } from '../data/contesto';
 import { Utenti } from '../auth/Utenti';
+import { MenuServizio } from './MenuServizio';
 import { Dati } from '../data/Dati';
 import { useTempoReale } from '../data/realtime';
 import { Elenchi } from '../lookups/Elenchi';
@@ -427,9 +428,15 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
         <header className="header">
           <div className="header-top">
             <div className="brand">
-              <div className="logo" aria-hidden="true">
-                <span />
-              </div>
+              <MenuServizio
+                voci={[
+                  { nome: 'Elenchi', azione: () => setPannello({ tipo: 'elenchi' }) },
+                  { nome: 'Dati', azione: () => setPannello({ tipo: 'dati' }) },
+                  ...(permessi.utenti
+                    ? [{ nome: 'Utenti', azione: () => setPannello({ tipo: 'utenti' }) }]
+                    : []),
+                ]}
+              />
               <div style={{ minWidth: 0 }}>
                 <h1>Scaffale campioni</h1>
                 <div className="status" data-testid="stato">
@@ -489,9 +496,6 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
               </Button>
             )}
             {permessi.creaRipiani && <Button onClick={() => void creaRipiano()}>+ Ripiano</Button>}
-            <Button onClick={() => setPannello({ tipo: 'elenchi' })}>Elenchi</Button>
-            <Button onClick={() => setPannello({ tipo: 'dati' })}>Dati</Button>
-            {permessi.utenti && <Button onClick={() => setPannello({ tipo: 'utenti' })}>Utenti</Button>}
           </div>
         </header>
 

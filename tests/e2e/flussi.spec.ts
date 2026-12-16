@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { accedi, configurato, dbAdmin, fotografa, pulisci, sezione, type Foto } from './aiuti';
+import { accedi, configurato, dbAdmin, fotografa, menu, pulisci, sezione, type Foto } from './aiuti';
 
 test.skip(!configurato, 'Manca .env.local con URL, chiave anon e password degli utenti di prova');
 
@@ -212,7 +212,7 @@ test('il ruolo lettura non vede i pulsanti di modifica', async ({ page }) => {
 
 test('elenchi: nomi doppi rifiutati', async ({ page }) => {
   await accedi(page, 'magazzino');
-  await page.getByRole('button', { name: 'Elenchi' }).click();
+  await menu(page, 'Elenchi');
   const scelta = page.getByRole('region', { name: 'Scelta' });
   await scelta.getByRole('textbox').fill('natura');
   await scelta.getByRole('textbox').press('Enter');
@@ -222,7 +222,7 @@ test('elenchi: nomi doppi rifiutati', async ({ page }) => {
 test('export CSV con BOM e punto e virgola', async ({ page }) => {
   await accedi(page, 'admin');
   await sezione(page, 'Controcampioni');
-  await page.getByRole('button', { name: 'Dati' }).click();
+  await menu(page, 'Dati');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Esporta Excel (CSV)' }).click(),
