@@ -1,0 +1,18 @@
+# Scaffale campioni — istruzioni per Claude
+
+- Specifiche complete: docs/SPECIFICHE.md. Seguile; se qualcosa non è chiaro, chiedi prima di inventare
+  (le scelte già fatte sono in docs/DECISIONI.md).
+- Interfaccia e messaggi in italiano. Misure in centimetri.
+- Database: progetto Supabase cloud collegato con `supabase link` (decisione del 16/12/2026, vedi docs/DECISIONI.md).
+  Lo stesso progetto diventerà quello di produzione: **mai** `supabase db reset --linked`, mai svuotare tabelle.
+  Si applicano solo migrazioni nuove con `supabase db push`.
+- Non usare né chiedere dati reali. Per provare usa supabase/seed.sql con dati inventati
+  (caricato con `npm run db:seed`, tolto con `supabase db query --remote -f scripts/pulisci-dati-prova.sql`).
+- Ogni modifica al database va in una NUOVA migrazione in supabase/migrations (mai modificare migrazioni già rilasciate).
+  Dopo ogni migrazione: `supabase db push` e test (`npm run test:db`).
+- Le regole di accesso stanno nel database (RLS). Ogni nuova tabella: RLS attiva + policy + test per ruolo.
+- La logica geometrica (fits, wallSlide, suggest) sta in src/lib/geometry.ts ed è coperta da test Vitest.
+- Prima di dire che un compito è finito: lint, typecheck, test e build devono passare.
+- Commit piccoli con messaggi in italiano ("aggiunto controllo doppioni giacenze").
+  Lavora su un branch, non su main. Non fare push né merge senza conferma.
+- Mai committare .env, chiavi, backup reali.
