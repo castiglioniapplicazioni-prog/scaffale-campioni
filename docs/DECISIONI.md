@@ -118,3 +118,5 @@ Per ognuno: la scelta fatta e il motivo.
     per riprenderli serve un secondo progetto Supabase di prova.
 37. **Menu di servizio**: Elenchi, Dati e Utenti (solo admin) non sono più pulsanti nella barra principale ma voci
     di un menu che si apre cliccando l'icona dell'app in alto a sinistra (si chiude con Esc o cliccando fuori).
+38. **Chiudere il pannello azzera la ricerca** (richiesta dell'utente): con Chiudi o Esc sul dettaglio aperto da una
+    ricerca si torna allo scaffale senza filtro, invece che all'elenco filtrato.

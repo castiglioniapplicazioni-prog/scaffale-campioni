@@ -169,9 +169,11 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
     [trovaElemento, mostraRipiano, lampeggia],
   );
 
+  // Chiudere il pannello (Chiudi o Esc) azzera anche la ricerca: si torna alla vista normale dello scaffale
   const chiudiPannello = useCallback(() => {
     setPannello(null);
     setGhost(null);
+    setQ('');
   }, []);
 
   const aggiorna = useCallback(async () => {
