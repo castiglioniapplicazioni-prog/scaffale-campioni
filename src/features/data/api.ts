@@ -5,7 +5,6 @@ import type {
   Cliente,
   Contenuto,
   Giacenza,
-  Modifica,
   Pacchetto,
   Profilo,
   Quotazione,
@@ -50,7 +49,6 @@ export const chiavi = {
   cantieri: ['cantieri'] as const,
   quotazioni: ['quotazioni'] as const,
   profili: ['profili'] as const,
-  storico: ['storico'] as const,
 };
 
 /** Tabelle del database → chiavi della cache da aggiornare (usato dal tempo reale). */
@@ -127,22 +125,6 @@ export function useProfili(abilitato: boolean) {
     queryKey: chiavi.profili,
     enabled: abilitato,
     queryFn: () => leggiTutto<Profilo>('profili', 'nome'),
-  });
-}
-
-export function useStorico(abilitato: boolean) {
-  return useQuery({
-    queryKey: chiavi.storico,
-    enabled: abilitato,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('registro_modifiche')
-        .select('*')
-        .order('quando', { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return (data ?? []) as Modifica[];
-    },
   });
 }
 

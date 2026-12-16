@@ -101,3 +101,8 @@ Per ognuno: la scelta fatta e il motivo.
     variabili del repository: sono pubbliche per natura (finiscono comunque nel JavaScript dell'app),
     la protezione dei dati è data dal login e dalle regole RLS. L'app è installabile sul telefono
     ("Aggiungi a schermata Home") grazie al manifest.
+34. **Dati → Elenco al posto dello storico** (richiesta dell'utente): elenco di tutti i controcampioni e campioni
+    con codice, campione, posizione, cliente, cantiere, quotazione, chi l'ha inserito e quando; filtro per tipo,
+    testo e "anche ritirati e tolti". Il registro delle modifiche resta nel database ma non si mostra più.
+    I nomi di chi ha inserito arrivano da `nomi_utenti()`, che espone solo id e nome (non cellulare né ruolo).
+    Gli elementi caricati dal seed o dall'import risultano "Inserito da non registrato".

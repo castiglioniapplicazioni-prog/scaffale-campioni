@@ -34,6 +34,7 @@ interface ElementoBase {
   stato: Stato;
   ritirato_at: string | null;
   created_at: string;
+  created_by: string | null;
   updated_at: string | null;
   testo_ricerca: string;
 }

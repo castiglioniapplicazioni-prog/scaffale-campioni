@@ -12,7 +12,6 @@ export function permessi(ruolo: Ruolo | null | undefined) {
     elimina: r === 'admin',
     aggiungiVoci: r === 'admin' || r === 'ufficio' || r === 'magazzino',
     disattivaVoci: r === 'admin',
-    storico: r === 'admin' || r === 'ufficio',
     utenti: r === 'admin',
   };
 }

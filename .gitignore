@@ -13,3 +13,8 @@ tests/e2e/.auth
 backup*.json
 *.backup.json
 !scripts/esempi/backup-di-prova.json
+
+# file di dati messi nella cartella del progetto (possono contenere dati reali)
+/*.csv
+/*.xlsx
+/*.json.bak

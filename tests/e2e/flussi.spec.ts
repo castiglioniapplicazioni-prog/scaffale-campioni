@@ -186,6 +186,8 @@ test('ritiro e ripristino di un pacchetto', async ({ page }) => {
   await accedi(page, 'ufficio');
   await sezione(page, 'Controcampioni');
   await page.getByLabel('Cerca').fill('e2e ritiro');
+  // si preme Invio solo quando il risultato è arrivato (con rete lenta i dati arrivano dopo)
+  await expect(page.getByTestId('risultati').locator('li')).toHaveCount(1);
   await page.getByLabel('Cerca').press('Enter');
   await page.getByRole('button', { name: 'Ritira (consegnato)' }).click();
   await expect(page.getByText(/Ritirato il/)).toBeVisible();
@@ -233,5 +235,12 @@ test('export CSV con BOM e punto e virgola', async ({ page }) => {
   expect(testo).toMatch(
     /1× NOCE AMERICANO \(JUGLANS NIGRA\) · Natura \| 3× ROVERE EUROPEO \(QUERCUS\) · Natura · Spazzolato · Olio/,
   );
-  await expect(page.getByTestId('storico')).toBeVisible();
+  const elenco = page.getByTestId('elenco');
+  await expect(elenco).toContainText('Arredi Bellavista');
+  await expect(elenco).toContainText('Controcampione');
+  await expect(elenco).toContainText('Campione');
+  await page.getByLabel('Filtra l’elenco').fill('teak');
+  const righe = elenco.locator('li');
+  await expect(righe.first()).toContainText('TEAK');
+  for (const t of await righe.allInnerTexts()) expect(t).toContain('TEAK');
 });
