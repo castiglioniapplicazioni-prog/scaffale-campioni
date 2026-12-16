@@ -54,6 +54,7 @@ $$;
 create or replace function pg_temp.importa(j jsonb)
 returns table (fase text, codice text, esito text, motivo text)
 language plpgsql as $f$
+#variable_conflict use_column
 declare
   v jsonb; c jsonb; t text;
   rid uuid; cid uuid; caid uuid; qid uuid; aid uuid; nuovo uuid;

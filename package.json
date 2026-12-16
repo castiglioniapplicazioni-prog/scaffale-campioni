@@ -13,7 +13,7 @@
     "test:db": "vitest run tests/db",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:seed": "tsx scripts/seed-dev.ts",
     "import:legacy": "tsx scripts/import-legacy.ts"
   },

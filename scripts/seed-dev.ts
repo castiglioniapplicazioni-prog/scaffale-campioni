@@ -7,6 +7,6 @@ import { eseguiSql } from './sql-remoto.ts';
 
 const password = env('TEST_USERS_PASSWORD');
 const seed = readFileSync('supabase/seed.sql', 'utf8');
-const sql = `select set_config('seed.password', '${password.replace(/'/g, "''")}', false);\n${seed}`;
+const sql = `select 'password impostata' as seed from (select set_config('seed.password', '${password.replace(/'/g, "''")}', false)) s;\n${seed}`;
 process.stdout.write(eseguiSql(sql));
 console.log('Dati di prova caricati.');
