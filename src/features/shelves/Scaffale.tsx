@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../components/Button';
 import { Panel } from '../../components/Panel';
 import { useToast } from '../../components/Toast';
-import { etichettaCampione, finiture, misure, posizione } from '../../lib/format';
+import { etichettaCampione, finiture, misure, misureMm, posizione } from '../../lib/format';
 import type { Rect } from '../../lib/geometry';
 import { supabase } from '../../lib/supabase';
 import type { Contenuto, Elemento, Giacenza, Pacchetto, Profilo, Ripiano, Sezione } from '../../lib/types';
@@ -332,7 +332,11 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
             <span>{e.pezzi} pz</span>
           </>
         )}
-        <span className="muted">{misure(e.larghezza_cm, e.profondita_cm)}</span>
+        <span className="muted">
+          {e.tipo === 'giacenza'
+            ? misureMm(e.larghezza_cm, e.profondita_cm)
+            : misure(e.larghezza_cm, e.profondita_cm)}
+        </span>
         <span className="muted">{posizione(e.ripiano_codice ?? '', e.x_cm ?? 0, e.y_cm ?? 0)}</span>
         {e.note && <span className="muted">{e.note}</span>}
       </div>

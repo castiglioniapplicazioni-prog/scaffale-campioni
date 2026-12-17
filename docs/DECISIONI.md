@@ -120,3 +120,7 @@ Per ognuno: la scelta fatta e il motivo.
     di un menu che si apre cliccando l'icona dell'app in alto a sinistra (si chiude con Esc o cliccando fuori).
 38. **Chiudere il pannello azzera la ricerca** (richiesta dell'utente): con Chiudi o Esc sul dettaglio aperto da una
     ricerca si torna allo scaffale senza filtro, invece che all'elenco filtrato.
+39. **Campioni in millimetri** (richiesta dell'utente): nella sezione Campioni (giacenze) larghezza e profondità si
+    inseriscono e si leggono in mm, interi. Il database e la geometria restano in cm (numeric(6,1), quindi 1 mm = 0,1 cm
+    senza perdita): la conversione la fa solo l'interfaccia. I Controcampioni (pacchetti), le posizioni sul ripiano e
+    l'esportazione CSV restano in cm.

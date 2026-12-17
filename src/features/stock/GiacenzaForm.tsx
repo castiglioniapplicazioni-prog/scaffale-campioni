@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Field, NumberInput, Select } from '../../components/Field';
 import { useToast } from '../../components/Toast';
-import { data, etichettaCampione, finiture, misure, posizione } from '../../lib/format';
+import { data, etichettaCampione, finiture, misureMm, posizione } from '../../lib/format';
 import type { NewItem } from '../../lib/geometry';
 import type { Elemento, Giacenza } from '../../lib/types';
 import { rpc } from '../data/api';
@@ -18,7 +18,10 @@ import { chiaveArticolo } from '../shelves/model';
 import { BoxSuggerimento, useSuggerimento } from '../shelves/Suggerimento';
 
 const num = (s: string) => Number(String(s).replace(',', '.'));
-const misuraValida = (s: string) => s.trim() !== '' && num(s) > 0;
+// Nella sezione Campioni le misure si inseriscono in mm (arrotondate al mm); nel database restano in cm
+const daMm = (s: string) => Math.round(num(s)) / 10;
+const inMm = (cmVal: number) => String(Math.round(cmVal * 10));
+const misuraValida = (s: string) => s.trim() !== '' && daMm(s) > 0;
 const completo = (a: ArticoloScelto) => !!(a.specie_id && a.scelta_id);
 
 /** Giacenze a scaffale dello stesso articolo (stessa specie, scelta e finiture 1–4). */
@@ -90,8 +93,8 @@ export function NuovaGiacenza() {
     () =>
       misuraValida(w) && misuraValida(d)
         ? {
-            w: num(w),
-            d: num(d),
+            w: daMm(w),
+            d: daMm(d),
             related: { articolo: completo(art) ? chiaveArticolo(art) : '', specie: art.specie_id },
           }
         : null,
@@ -155,8 +158,8 @@ export function NuovaGiacenza() {
       <NumberInput label="N. di pezzi*" step={1} min={1} value={pezzi} onValue={setPezzi} required />
       <AvvisoDoppione doppioni={doppioni} onAggiungi={aggiungiQui} />
       <div className="grid2">
-        <NumberInput label="Larghezza (cm)*" min={0.5} value={w} onValue={setW} required />
-        <NumberInput label="Profondità (cm)*" min={0.5} value={d} onValue={setD} required />
+        <NumberInput label="Larghezza (mm)*" step={1} min={1} value={w} onValue={setW} required />
+        <NumberInput label="Profondità (mm)*" step={1} min={1} value={d} onValue={setD} required />
       </div>
       <Field label="Note">
         {(id) => (
@@ -203,8 +206,8 @@ export function DettaglioGiacenza({ el }: { el: Giacenza & { tipo: 'giacenza' } 
     finitura4_id: el.finitura4_id ?? '',
   });
   const [pezzi, setPezzi] = useState(String(el.pezzi));
-  const [w, setW] = useState(String(el.larghezza_cm));
-  const [d, setD] = useState(String(el.profondita_cm));
+  const [w, setW] = useState(inMm(el.larghezza_cm));
+  const [d, setD] = useState(inMm(el.profondita_cm));
   const [note, setNote] = useState(el.note);
   const [errore, setErrore] = useState('');
   const [attesa, setAttesa] = useState(false);
@@ -223,8 +226,8 @@ export function DettaglioGiacenza({ el }: { el: Giacenza & { tipo: 'giacenza' } 
         p: {
           ...articoloPerRpc(art),
           pezzi: Number(pezzi),
-          larghezza_cm: num(w),
-          profondita_cm: num(d),
+          larghezza_cm: daMm(w),
+          profondita_cm: daMm(d),
           note,
         },
       });
@@ -264,7 +267,7 @@ export function DettaglioGiacenza({ el }: { el: Giacenza & { tipo: 'giacenza' } 
           </>
         )}
         <dt>Misure</dt>
-        <dd>{misure(el.larghezza_cm, el.profondita_cm)}</dd>
+        <dd>{misureMm(el.larghezza_cm, el.profondita_cm)}</dd>
         <dt>Inserito il</dt>
         <dd>{data(el.created_at)}</dd>
       </dl>
@@ -275,8 +278,8 @@ export function DettaglioGiacenza({ el }: { el: Giacenza & { tipo: 'giacenza' } 
         <AvvisoDoppione doppioni={doppioni} />
         <NumberInput label="N. di pezzi*" step={1} min={1} value={pezzi} onValue={setPezzi} disabled={!puo} />
         <div className="grid2">
-          <NumberInput label="Larghezza (cm)*" min={0.5} value={w} onValue={setW} disabled={!puo} />
-          <NumberInput label="Profondità (cm)*" min={0.5} value={d} onValue={setD} disabled={!puo} />
+          <NumberInput label="Larghezza (mm)*" step={1} min={1} value={w} onValue={setW} disabled={!puo} />
+          <NumberInput label="Profondità (mm)*" step={1} min={1} value={d} onValue={setD} disabled={!puo} />
         </div>
         <Field label="Note">
           {(id) => (

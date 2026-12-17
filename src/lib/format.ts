@@ -59,6 +59,16 @@ export function misure(w: number, d: number): string {
   return `${cm(w)} × ${cm(d)} cm`;
 }
 
+/** Misura salvata in cm mostrata in mm: 12.5 → "125" */
+export function mm(cmVal: number | string | null | undefined): string {
+  return Math.round(Number(cmVal ?? 0) * 10).toLocaleString('it-IT');
+}
+
+/** "200 × 150 mm" (larghezza × profondità, valori salvati in cm) — per i campioni */
+export function misureMm(w: number, d: number): string {
+  return `${mm(w)} × ${mm(d)} mm`;
+}
+
 export function data(v: string | number | Date | null | undefined): string {
   if (v === null || v === undefined || v === '') return '';
   const d = v instanceof Date ? v : new Date(v);

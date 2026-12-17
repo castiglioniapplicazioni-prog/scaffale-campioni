@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { campioniTesto, csv, finiture, posizione, righeCampione } from '../../src/lib/format';
+import { campioniTesto, csv, finiture, misureMm, posizione, righeCampione } from '../../src/lib/format';
 
 describe('formattazione campioni', () => {
   it('le finiture non lasciano buchi', () => {
@@ -20,6 +20,11 @@ describe('formattazione campioni', () => {
       ]),
     ).toBe('3× Rovere · Natura · Spazzolato | 1× Noce · Natura');
   });
+  it('misure dei campioni in mm', () => {
+    expect(misureMm(20, 15.5)).toBe('200 × 155 mm');
+    expect(misureMm(120, 0.3)).toBe('1200 × 3 mm');
+  });
+
   it('posizione leggibile', () => {
     expect(posizione('R01', 12, 30.5)).toBe('R01 · 12 cm da sx · 30,5 cm dal fronte');
   });
