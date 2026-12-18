@@ -67,6 +67,19 @@ export function AzioniElemento({ el }: { el: Elemento }) {
     });
   }
 
+  // "Preleva": il pacchetto lascia lo scaffale e va in "Campioni da ordinare" finché non lo si rimette a posto
+  function preleva() {
+    void esegui(async () => {
+      const { error } = await supabase
+        .from('pacchetti')
+        .update({ stato: 'da_ordinare', ripiano_id: null, x_cm: null, y_cm: null })
+        .eq('id', el.id);
+      if (error) throw error;
+      await aggiorna();
+      toast.mostra('Pacchetto prelevato: ora è in Campioni da ordinare');
+    });
+  }
+
   function rimetti() {
     const s = suggest(item, shelves, placed);
     if (!s) return toast.mostra(failureMessage(suggestFailure(item, shelves)));
@@ -139,13 +152,23 @@ export function AzioniElemento({ el }: { el: Elemento }) {
       )}
       {puoScrivere && (
         <div className="row">
-          {aScaffale ? (
+          {!aScaffale && (
+            <Button
+              variante={el.stato === 'da_ordinare' ? 'primary' : undefined}
+              disabled={attesa}
+              onClick={rimetti}
+            >
+              {el.stato === 'da_ordinare' ? 'Metti sullo scaffale' : 'Rimetti sullo scaffale'}
+            </Button>
+          )}
+          {aScaffale && pacchetto && (
+            <Button disabled={attesa} onClick={preleva}>
+              Preleva (da ordinare)
+            </Button>
+          )}
+          {el.stato !== 'ritirato' && (
             <Button disabled={attesa} onClick={ritira}>
               {pacchetto ? 'Ritira (consegnato)' : 'Togli dal magazzino'}
-            </Button>
-          ) : (
-            <Button disabled={attesa} onClick={rimetti}>
-              Rimetti sullo scaffale
             </Button>
           )}
           {permessi.elimina && (

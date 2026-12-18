@@ -124,3 +124,9 @@ Per ognuno: la scelta fatta e il motivo.
     inseriscono e si leggono in mm, interi. Il database e la geometria restano in cm (numeric(6,1), quindi 1 mm = 0,1 cm
     senza perdita): la conversione la fa solo l'interfaccia. I Controcampioni (pacchetti), le posizioni sul ripiano e
     l'esportazione CSV restano in cm.
+40. **Campioni da ordinare** (richiesta dell'utente del 18/12/2026): nuovo stato `da_ordinare` per i pacchetti di
+    controcampioni, senza posizione. Ci finiscono i pacchetti salvati con "Salva senza posizionare" e quelli tolti dallo
+    scaffale con la nuova azione **Preleva** (la data è in `prelevato_at`, gestita da un trigger). "Ritira (consegnato)"
+    resta com'era (archivio). L'elenco si apre col pulsante "Da ordinare (N)" della sezione Controcampioni; dal dettaglio
+    "Metti sullo scaffale" usa la posizione consigliata. Le giacenze non possono avere questo stato (vincolo nel database).
+    Il nuovo valore dell'enum sta in una migrazione separata perché si può usare solo dopo il commit.

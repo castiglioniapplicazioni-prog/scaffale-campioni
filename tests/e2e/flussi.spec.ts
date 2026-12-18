@@ -201,6 +201,29 @@ test('ritiro e ripristino di un pacchetto', async ({ page }) => {
   await expect(page.locator(`[data-codice="${p.data.codice}"]`)).toHaveCount(1);
 });
 
+test('pacchetto salvato senza posizione, prelevato e rimesso a posto', async ({ page }) => {
+  await accedi(page, 'ufficio');
+  await sezione(page, 'Controcampioni');
+  await page.getByRole('button', { name: '+ Pacchetto' }).click();
+  await page.getByLabel('Larghezza (cm)*').fill('10');
+  await page.getByLabel('Profondità (cm)*').fill('10');
+  await page.getByRole('combobox', { name: 'Cliente' }).fill('Cliente E2E Da ordinare');
+  await page.getByRole('button', { name: 'Salva senza posizionare (da ordinare)' }).click();
+  await expect(page.getByText('Da ordinare · non ancora posizionato')).toBeVisible();
+  await page.getByRole('button', { name: /^Da ordinare \(/ }).click();
+  await expect(page.getByTestId('da-ordinare')).toContainText('Cliente E2E Da ordinare');
+  await page
+    .getByTestId('da-ordinare')
+    .getByRole('button', { name: /Cliente E2E Da ordinare/ })
+    .click();
+  await page.getByRole('button', { name: 'Metti sullo scaffale' }).click();
+  await expect(page.getByRole('button', { name: 'Preleva (da ordinare)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Preleva (da ordinare)' }).click();
+  await expect(page.getByText(/Da ordinare · prelevato il/)).toBeVisible();
+  await page.getByRole('button', { name: /^Da ordinare \(/ }).click();
+  await expect(page.getByTestId('da-ordinare')).toContainText('prelevato il');
+});
+
 test('il ruolo lettura non vede i pulsanti di modifica', async ({ page }) => {
   await accedi(page, 'lettura');
   await expect(page.getByRole('button', { name: '+ Pacchetto' })).toHaveCount(0);

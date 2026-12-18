@@ -1,6 +1,6 @@
 export type Sezione = 'controcampioni' | 'campioni';
 export type Ruolo = 'admin' | 'ufficio' | 'magazzino' | 'lettura';
-export type Stato = 'a_scaffale' | 'ritirato';
+export type Stato = 'a_scaffale' | 'ritirato' | 'da_ordinare';
 
 export interface Profilo {
   id: string;
@@ -40,6 +40,8 @@ interface ElementoBase {
 }
 
 export interface Pacchetto extends ElementoBase {
+  /** Quando è stato prelevato dallo scaffale (solo per lo stato "da_ordinare"; null se mai posizionato) */
+  prelevato_at: string | null;
   cliente_id: string | null;
   cantiere_id: string | null;
   quotazione_id: string | null;

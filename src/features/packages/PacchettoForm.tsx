@@ -2,12 +2,13 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Field, NumberInput, Select } from '../../components/Field';
 import { useToast } from '../../components/Toast';
-import { data, misure, posizione } from '../../lib/format';
+import { data, misure } from '../../lib/format';
 import type { NewItem } from '../../lib/geometry';
 import type { Pacchetto } from '../../lib/types';
 import { rpc } from '../data/api';
 import { useApp } from '../data/contesto';
 import { AzioniElemento } from '../shelves/AzioniElemento';
+import { doveSta } from '../shelves/model';
 import { BoxSuggerimento, useSuggerimento } from '../shelves/Suggerimento';
 import {
   CampioniEditor,
@@ -50,30 +51,35 @@ export function NuovoPacchetto() {
   );
   const s = useSuggerimento(item, ripiano || null);
 
-  async function salva(e: FormEvent) {
+  // Con "posiziona" il pacchetto va subito sullo scaffale; altrimenti finisce in "Campioni da ordinare"
+  async function salva(e: FormEvent, posiziona = true) {
     e.preventDefault();
     setErrore('');
     if (!item) return setErrore('Indica larghezza e profondità');
     if (!rifCompilato(rif)) return setErrore('Serve almeno uno tra cliente, cantiere e quotazione');
     if (!righeValide(righe)) return setErrore('Ogni campione deve avere specie legnosa, scelta e quantità');
-    if (!s) return setErrore('Non c’è una posizione libera');
+    if (posiziona && !s) return setErrore('Non c’è una posizione libera');
     setAttesa(true);
     try {
+      const posizione =
+        posiziona && s
+          ? { larghezza_cm: s.w, profondita_cm: s.d, ripiano_id: s.shelf.id, x_cm: s.x, y_cm: s.y }
+          : { larghezza_cm: item.w, profondita_cm: item.d };
       const riga = await rpc<Pacchetto>('salva_pacchetto', {
         p_id: null,
         p: {
           ...rifPerRpc(rif),
-          larghezza_cm: s.w,
-          profondita_cm: s.d,
-          ripiano_id: s.shelf.id,
-          x_cm: s.x,
-          y_cm: s.y,
+          ...posizione,
           note,
           contenuto: contenutoPerRpc(righe),
         },
       });
       await aggiorna();
-      toast.mostra(`Pacchetto ${riga.codice} salvato`);
+      toast.mostra(
+        posiziona
+          ? `Pacchetto ${riga.codice} salvato`
+          : `Pacchetto ${riga.codice} salvato in Campioni da ordinare`,
+      );
       apriDettaglio(riga.id, { lampeggia: true });
     } catch (err) {
       toast.errore(err);
@@ -116,6 +122,9 @@ export function NuovoPacchetto() {
       )}
       <Button type="submit" variante="primary" disabled={attesa || !s}>
         Salva nella posizione consigliata
+      </Button>
+      <Button disabled={attesa} onClick={(e) => void salva(e, false)}>
+        Salva senza posizionare (da ordinare)
       </Button>
     </form>
   );
@@ -177,17 +186,8 @@ export function DettaglioPacchetto({ el }: { el: Pacchetto & { tipo: 'pacchetto'
         <dd>
           <b>{el.codice}</b>
         </dd>
-        {el.stato === 'a_scaffale' && el.ripiano_codice ? (
-          <>
-            <dt>Posizione</dt>
-            <dd>{posizione(el.ripiano_codice, el.x_cm ?? 0, el.y_cm ?? 0)}</dd>
-          </>
-        ) : (
-          <>
-            <dt>Stato</dt>
-            <dd>Ritirato il {data(el.ritirato_at)}</dd>
-          </>
-        )}
+        <dt>{el.stato === 'a_scaffale' ? 'Posizione' : 'Stato'}</dt>
+        <dd>{doveSta(el)}</dd>
         <dt>Misure</dt>
         <dd>{misure(el.larghezza_cm, el.profondita_cm)}</dd>
         <dt>Inserito il</dt>

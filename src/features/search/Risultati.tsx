@@ -1,6 +1,5 @@
-import { data, posizione } from '../../lib/format';
 import type { Elemento } from '../../lib/types';
-import { etichetta } from '../shelves/model';
+import { doveSta, etichetta } from '../shelves/model';
 
 export function Risultati({
   elenco,
@@ -23,11 +22,7 @@ export function Risultati({
             <button type="button" onClick={() => onApri(e)}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 600 }}>{etichetta(e)}</span>
-                <span className="muted small">
-                  {e.stato === 'a_scaffale' && e.ripiano_codice
-                    ? posizione(e.ripiano_codice, e.x_cm ?? 0, e.y_cm ?? 0)
-                    : `${e.tipo === 'pacchetto' ? 'Ritirato' : 'Tolto'} il ${data(e.ritirato_at)}`}
-                </span>
+                <span className="muted small">{doveSta(e)}</span>
               </span>
               <span className="muted small">{e.codice}</span>
             </button>

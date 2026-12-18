@@ -1,11 +1,12 @@
 import { Button } from '../../components/Button';
 import { useToast } from '../../components/Toast';
 import { useMemo, useState } from 'react';
-import { campioniTesto, cm, csv, data, etichettaCampione, norm, posizione } from '../../lib/format';
+import { campioniTesto, cm, csv, data, etichettaCampione, norm } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import type { Contenuto, Elemento } from '../../lib/types';
 import { useContenuto, useGiacenze, usePacchetti } from './api';
+import { doveSta } from '../shelves/model';
 import { useApp } from './contesto';
 
 /** Righe del CSV della sezione aperta (una riga per elemento). */
@@ -16,7 +17,13 @@ export function righeCsv(
 ): { intestazioni: string[]; righe: (string | number)[][] } {
   const base = (e: Elemento) => [
     e.codice,
-    e.stato === 'a_scaffale' ? 'A scaffale' : sezione === 'controcampioni' ? 'Ritirato' : 'Tolto',
+    e.stato === 'a_scaffale'
+      ? 'A scaffale'
+      : e.stato === 'da_ordinare'
+        ? 'Da ordinare'
+        : sezione === 'controcampioni'
+          ? 'Ritirato'
+          : 'Tolto',
     e.ripiano_codice ?? '',
     e.x_cm === null ? '' : cm(e.x_cm),
     e.y_cm === null ? '' : cm(e.y_cm),
@@ -167,12 +174,6 @@ function useNomiUtenti() {
   });
 }
 
-function dove(e: Elemento, tipo: Riga['tipo']): string {
-  if (e.stato === 'a_scaffale' && e.ripiano_codice && e.x_cm !== null && e.y_cm !== null)
-    return posizione(e.ripiano_codice, e.x_cm, e.y_cm);
-  return `${tipo === 'Controcampione' ? 'Ritirato' : 'Tolto'} il ${data(e.ritirato_at)}`;
-}
-
 function Voce({ nome, valore }: { nome: string; valore: string }) {
   return (
     <span>
@@ -210,14 +211,14 @@ function Elenco() {
         codice: p.codice,
         tipo: 'Controcampione',
         campione: campioniTesto(lista) || 'Nessun campione indicato',
-        posizione: dove({ tipo: 'pacchetto', ...p }, 'Controcampione'),
+        posizione: doveSta({ tipo: 'pacchetto', ...p }),
         cliente: p.cliente ?? '',
         cantiere: p.cantiere ?? '',
         quotazione: p.quotazione ?? '',
         autore: autore(p.created_by),
         inserito: data(p.created_at),
         creato: p.created_at,
-        attivo: p.stato === 'a_scaffale',
+        attivo: p.stato !== 'ritirato',
       });
     }
     for (const g of giacenze.data ?? []) {
@@ -226,7 +227,7 @@ function Elenco() {
         codice: g.codice,
         tipo: 'Campione',
         campione: `${g.pezzi}× ${etichettaCampione(g)}`,
-        posizione: dove({ tipo: 'giacenza', ...g }, 'Campione'),
+        posizione: doveSta({ tipo: 'giacenza', ...g }),
         cliente: '',
         cantiere: '',
         quotazione: '',

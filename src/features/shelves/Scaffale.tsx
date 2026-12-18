@@ -28,17 +28,27 @@ import { MenuServizio } from './MenuServizio';
 import { Dati } from '../data/Dati';
 import { useTempoReale } from '../data/realtime';
 import { Elenchi } from '../lookups/Elenchi';
+import { DaOrdinare } from '../packages/DaOrdinare';
 import { DettaglioPacchetto, NuovoPacchetto } from '../packages/PacchettoForm';
 import { cerca, risultati } from '../search/ricerca';
 import { Risultati } from '../search/Risultati';
 import { DettaglioGiacenza, NuovaGiacenza } from '../stock/GiacenzaForm';
-import { aScaffale, elementiGiacenze, elementiPacchetti, indiceColori, toPlaced, toShelf } from './model';
+import {
+  aScaffale,
+  daOrdinare,
+  elementiGiacenze,
+  elementiPacchetti,
+  indiceColori,
+  toPlaced,
+  toShelf,
+} from './model';
 import { ShelfCard } from './ShelfCard';
 
 type Pannello =
   | { tipo: 'nuovo' }
   | { tipo: 'dettaglio'; id: string }
   | { tipo: 'ricerca' }
+  | { tipo: 'da_ordinare' }
   | { tipo: 'elenchi' }
   | { tipo: 'dati' }
   | { tipo: 'utenti' };
@@ -93,6 +103,7 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
   const giacenze = useMemo(() => elementiGiacenze(qGiacenze.data ?? vuoto), [qGiacenze.data]);
   const elementi = sezione === 'controcampioni' ? pacchetti : giacenze;
   const attiviEl = useMemo(() => elementi.filter(aScaffale), [elementi]);
+  const pacchettiDaOrdinare = useMemo(() => daOrdinare(pacchetti), [pacchetti]);
   const giacenzeAttive = useMemo(() => giacenze.filter(aScaffale), [giacenze]);
   const placed = useMemo(() => attiviEl.map(toPlaced), [attiviEl]);
   const shelves = useMemo(() => ripiani.map(toShelf), [ripiani]);
@@ -375,7 +386,7 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
   const pezzi = attiviEl.reduce((s, e) => s + (e.tipo === 'giacenza' ? e.pezzi : 0), 0);
   const stato =
     sezione === 'controcampioni'
-      ? `Controcampioni · ${ripiani.length} ripiani · ${nAttivi} pacchetti`
+      ? `Controcampioni · ${ripiani.length} ripiani · ${nAttivi} pacchetti · ${pacchettiDaOrdinare.length} da ordinare`
       : `Campioni · ${ripiani.length} ripiani · ${nAttivi} posizioni · ${pezzi} pezzi`;
 
   const dettaglio = pannello?.tipo === 'dettaglio' ? elementi.find((e) => e.id === pannello.id) : undefined;
@@ -410,6 +421,10 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
         corpo = (
           <Risultati elenco={risultatiRicerca} totale={trovatiElenco?.length ?? 0} onApri={apriRisultato} />
         );
+        break;
+      case 'da_ordinare':
+        titolo = 'Campioni da ordinare';
+        corpo = <DaOrdinare elenco={pacchettiDaOrdinare} />;
         break;
       case 'elenchi':
         titolo = 'Elenchi';
@@ -499,6 +514,14 @@ export function Scaffale({ profilo }: { profilo: Profilo }) {
             {puoNuovo && (
               <Button variante="primary" onClick={() => setPannello({ tipo: 'nuovo' })}>
                 {sezione === 'controcampioni' ? '+ Pacchetto' : '+ Campioni'}
+              </Button>
+            )}
+            {sezione === 'controcampioni' && (
+              <Button
+                aria-pressed={pannello?.tipo === 'da_ordinare'}
+                onClick={() => setPannello({ tipo: 'da_ordinare' })}
+              >
+                Da ordinare ({pacchettiDaOrdinare.length})
               </Button>
             )}
             {permessi.creaRipiani && <Button onClick={() => void creaRipiano()}>+ Ripiano</Button>}

@@ -1,4 +1,5 @@
 import { globalIndex, packageColorKey, shelfColors, stockColorKey, type ColorKey } from '../../lib/colors';
+import { data, posizione } from '../../lib/format';
 import type { PlacedItem, Shelf } from '../../lib/geometry';
 import type { ArticoloIds, Elemento, Giacenza, Pacchetto, Ripiano } from '../../lib/types';
 
@@ -92,4 +93,25 @@ export function etichetta(e: Elemento): string {
   if (e.tipo === 'pacchetto')
     return [e.cliente, e.cantiere, e.quotazione].filter(Boolean).join(' · ') || e.codice;
   return [e.specie, e.scelta].filter(Boolean).join(' · ');
+}
+
+/** Dove si trova un elemento, in breve: posizione, "da ordinare" oppure data di ritiro. */
+export function doveSta(e: Elemento): string {
+  if (e.stato === 'a_scaffale' && e.ripiano_codice && e.x_cm !== null && e.y_cm !== null)
+    return posizione(e.ripiano_codice, e.x_cm, e.y_cm);
+  if (e.stato === 'da_ordinare')
+    return e.tipo === 'pacchetto' && e.prelevato_at
+      ? `Da ordinare · prelevato il ${data(e.prelevato_at)}`
+      : 'Da ordinare · non ancora posizionato';
+  return `${e.tipo === 'pacchetto' ? 'Ritirato' : 'Tolto'} il ${data(e.ritirato_at)}`;
+}
+
+/** Pacchetti "da ordinare": prima quelli prelevati (dal più recente), poi i nuovi mai posizionati. */
+export function daOrdinare(elementi: readonly Elemento[]): (Elemento & { tipo: 'pacchetto' })[] {
+  return elementi
+    .filter((e): e is Elemento & { tipo: 'pacchetto' } => e.tipo === 'pacchetto' && e.stato === 'da_ordinare')
+    .sort(
+      (a, b) =>
+        (b.prelevato_at ?? '').localeCompare(a.prelevato_at ?? '') || a.codice.localeCompare(b.codice),
+    );
 }
